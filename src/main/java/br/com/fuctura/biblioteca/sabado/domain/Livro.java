@@ -1,8 +1,10 @@
 package br.com.fuctura.biblioteca.sabado.domain;
 
 import br.com.fuctura.biblioteca.sabado.enun.Edicao;
-import sun.jvm.hotspot.debugger.cdbg.EnumType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
+import java.time.LocalDate;
 
 @Entity
 public class Livro {
@@ -17,9 +19,11 @@ public class Livro {
     @Enumerated(EnumType.STRING)
     private Edicao edicao;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
+    private LocalDate data;
 
     public Livro() {
     }
