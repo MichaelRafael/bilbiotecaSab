@@ -1,8 +1,12 @@
 package br.com.fuctura.biblioteca.sabado.controller;
 
 import br.com.fuctura.biblioteca.sabado.domain.Categoria;
+import br.com.fuctura.biblioteca.sabado.dto.CategoriaDto;
 import br.com.fuctura.biblioteca.sabado.service.CategoriaService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,35 +16,45 @@ import java.util.List;
 public class CategoriaController {
 
     @Autowired
+    private ModelMapper modelMapper;
+
+    @Autowired
     private CategoriaService categoriaService;
 
     @GetMapping("/{id}")
-    public Categoria findById(@PathVariable Integer id) {
+    public ResponseEntity<CategoriaDto> findById(@PathVariable Integer id) {
         Categoria cat = categoriaService.findById(id);
-        return cat;
+        CategoriaDto catDto = modelMapper.map(cat, CategoriaDto.class);
+        return ResponseEntity.status(HttpStatus.OK).body(catDto);
     }
 
     @GetMapping
-    public List<Categoria> findAll() {
+    public ResponseEntity<List<CategoriaDto>> findAll() {
         List<Categoria> listCat = categoriaService.findAll();
-        return listCat;
+        return ResponseEntity.status(HttpStatus.OK).body(listCat.stream()
+                .map(cat -> modelMapper.map(cat, CategoriaDto.class)).toList());
     }
 
     @PostMapping
-    public Categoria save(@RequestBody Categoria categoria) {
+    public ResponseEntity<CategoriaDto> save(@RequestBody CategoriaDto categoriaDto) {
+        Categoria categoria = modelMapper.map(categoriaDto, Categoria.class);
         Categoria cat = categoriaService.save(categoria);
-        return cat;
+        CategoriaDto catDto = modelMapper.map(cat, CategoriaDto.class);
+        return ResponseEntity.status(HttpStatus.OK).body(catDto);
     }
 
     @PutMapping("/{id}")
-    public Categoria update(@PathVariable Integer id, @RequestBody Categoria categoria) {
+    public ResponseEntity<CategoriaDto> update(@PathVariable Integer id, @RequestBody CategoriaDto categoriaDto) {
+        Categoria categoria = modelMapper.map(categoriaDto, Categoria.class);
         Categoria cat = categoriaService.update(id, categoria);
-        return cat;
+        CategoriaDto catDto = modelMapper.map(cat, CategoriaDto.class);
+        return ResponseEntity.status(HttpStatus.OK).body(catDto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         categoriaService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
