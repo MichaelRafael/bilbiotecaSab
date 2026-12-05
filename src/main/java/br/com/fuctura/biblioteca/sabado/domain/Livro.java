@@ -4,8 +4,6 @@ import br.com.fuctura.biblioteca.sabado.enun.Edicao;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
-
 @Entity
 public class Livro {
 
@@ -23,7 +21,7 @@ public class Livro {
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
-    private LocalDate data;
+
 
     public Livro() {
     }

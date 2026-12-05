@@ -4,6 +4,7 @@ import br.com.fuctura.biblioteca.sabado.domain.Categoria;
 import br.com.fuctura.biblioteca.sabado.exception.ObjectNotFoundException;
 import br.com.fuctura.biblioteca.sabado.repository.CategoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import javax.xml.catalog.Catalog;
@@ -33,26 +34,31 @@ public class CategoriaService {
         return listCat;
     }
 
-    public Categoria save(Categoria categoria){
-        procurarPorNome(categoria.getNome());
+    public Categoria save(Categoria categoria) {
+        procurarPorNome(categoria);
         return categoriaRepository.save(categoria);
     }
 
-    public Categoria update(Integer id, Categoria categoria){
-        Categoria cat = findById(id);
-        cat.setNome(categoria.getNome());
-        cat.setDescricao(categoria.getDescricao());
-        return categoriaRepository.save(cat);
+    public Categoria update(Categoria categoria) {
+        findById(categoria.getId());
+        procurarPorNome(categoria);
+        return categoriaRepository.save(categoria);
     }
 
     public void delete(Integer id) {
+        Categoria cat = findById(id);
+        if (cat.getLivros().size() > 0) {
+            throw new DataIntegrityViolationException("Não é possível excluir uma categoria que possui livros associados!");
+        }
         categoriaRepository.deleteById(id);
     }
 
-    private void procurarPorNome(String nome) {
-        Optional<Categoria> cat = categoriaRepository.findByNomeIgnoreCase(nome);
+    private void procurarPorNome(Categoria categoria) {
+        Optional<Categoria> cat = categoriaRepository.findByNomeIgnoreCase(categoria.getNome());
         if (cat.isPresent()) {
-            throw new IllegalArgumentException("Categoria já cadastrada com este nome: " + nome);
+            if (cat.get().getId() != categoria.getId()) {
+                throw new IllegalArgumentException("Categoria já cadastrada com este nome: " + categoria.getNome());
+            }
         }
     }
 }

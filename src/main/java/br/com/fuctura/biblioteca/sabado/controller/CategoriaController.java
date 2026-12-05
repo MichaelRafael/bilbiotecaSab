@@ -2,6 +2,7 @@ package br.com.fuctura.biblioteca.sabado.controller;
 
 import br.com.fuctura.biblioteca.sabado.domain.Categoria;
 import br.com.fuctura.biblioteca.sabado.dto.CategoriaDto;
+import br.com.fuctura.biblioteca.sabado.exception.ObjectNotFoundException;
 import br.com.fuctura.biblioteca.sabado.service.CategoriaService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,8 +46,9 @@ public class CategoriaController {
 
     @PutMapping("/{id}")
     public ResponseEntity<CategoriaDto> update(@PathVariable Integer id, @RequestBody CategoriaDto categoriaDto) {
+        categoriaDto.setId(id);
         Categoria categoria = modelMapper.map(categoriaDto, Categoria.class);
-        Categoria cat = categoriaService.update(id, categoria);
+        Categoria cat = categoriaService.update(categoria);
         CategoriaDto catDto = modelMapper.map(cat, CategoriaDto.class);
         return ResponseEntity.status(HttpStatus.OK).body(catDto);
     }
