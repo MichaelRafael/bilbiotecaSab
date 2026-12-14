@@ -35,9 +35,32 @@ public class LivroController {
                 .map(livro -> modelMapper.map(livro, LivroDto.class)).toList());
     }
 
+    @GetMapping
+    public ResponseEntity<List<LivroDto>> findAllByCategoriaId(@RequestParam(value = "categoria", defaultValue = "0") Integer categoriaId) {
+        List<Livro> livros = livroService.buscarPorCategoriaId(categoriaId);
+        return ResponseEntity.status(HttpStatus.OK).body(livros.stream()
+                .map(livro -> modelMapper.map(livro, LivroDto.class)).toList());
+    }
+
+    @PostMapping
+    public ResponseEntity<LivroDto> save(@RequestParam(value = "categoria", defaultValue = "0") Integer categoriaId,
+                                         @RequestBody LivroDto livroDto) {
+        Livro livro = modelMapper.map(livroDto, Livro.class);
+        Livro savedLivro = livroService.save(livro, categoriaId);
+        LivroDto savedLivroDto = modelMapper.map(savedLivro, LivroDto.class);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedLivroDto);
+    }
+
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         livroService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/titulo/{titulo}")
+    public ResponseEntity<Void> deleteByTitulo(@PathVariable String titulo) {
+        livroService.deleteByTitulo(titulo);
         return ResponseEntity.noContent().build();
     }
 }
