@@ -4,6 +4,7 @@ import br.com.fuctura.biblioteca.sabado.domain.Categoria;
 import br.com.fuctura.biblioteca.sabado.dto.CategoriaDto;
 import br.com.fuctura.biblioteca.sabado.exception.ObjectNotFoundException;
 import br.com.fuctura.biblioteca.sabado.service.CategoriaService;
+import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/categoria")
+@CrossOrigin("*")
 public class CategoriaController {
 
     @Autowired
@@ -37,7 +39,7 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaDto> save(@RequestBody CategoriaDto categoriaDto) {
+    public ResponseEntity<CategoriaDto> save(@Valid @RequestBody CategoriaDto categoriaDto) {
         Categoria categoria = modelMapper.map(categoriaDto, Categoria.class);
         Categoria cat = categoriaService.save(categoria);
         CategoriaDto catDto = modelMapper.map(cat, CategoriaDto.class);
@@ -45,7 +47,7 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoriaDto> update(@PathVariable Integer id, @RequestBody CategoriaDto categoriaDto) {
+    public ResponseEntity<CategoriaDto> update(@PathVariable Integer id,@Valid @RequestBody CategoriaDto categoriaDto) {
         categoriaDto.setId(id);
         Categoria categoria = modelMapper.map(categoriaDto, Categoria.class);
         Categoria cat = categoriaService.update(categoria);

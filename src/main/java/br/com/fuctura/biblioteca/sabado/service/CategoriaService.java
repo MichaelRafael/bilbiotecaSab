@@ -3,6 +3,7 @@ package br.com.fuctura.biblioteca.sabado.service;
 import br.com.fuctura.biblioteca.sabado.domain.Categoria;
 import br.com.fuctura.biblioteca.sabado.exception.ObjectNotFoundException;
 import br.com.fuctura.biblioteca.sabado.repository.CategoriaRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -12,12 +13,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class CategoriaService {
 
     @Autowired
     private CategoriaRepository categoriaRepository;
 
     public Categoria findById(Integer id) {
+
         Optional<Categoria> cat = categoriaRepository.findById(id);
         //return cat.orElseThrow(() -> new ObjectNotFoundException("Categoria não encontrada!"));
         if (cat.isEmpty()) {

@@ -49,7 +49,12 @@ public class LivroService {
         return livroRepository.save(livro);
     }
 
-
+    public Livro update(Integer categoriaId, Livro livro) {
+        findById(livro.getId()); // Verifica se o livro existe
+        Categoria categoria = categoriaService.findById(categoriaId);
+        livro.setCategoria(categoria);
+        return livroRepository.save(livro);
+    }
 
     public void delete(Integer id) {
         findById(id);

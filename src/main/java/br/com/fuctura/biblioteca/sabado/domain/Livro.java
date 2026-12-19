@@ -1,5 +1,6 @@
 package br.com.fuctura.biblioteca.sabado.domain;
 
+import br.com.fuctura.biblioteca.sabado.dto.LivroDto;
 import br.com.fuctura.biblioteca.sabado.enun.Edicao;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -33,6 +34,15 @@ public class Livro {
         this.edicao = edicao;
         this.texto = texto;
         this.categoria = categoria;
+    }
+
+    public Livro(LivroDto livroDto) {
+        this.id = livroDto.getId();
+        this.titulo = livroDto.getTitulo();
+        this.autor = livroDto.getAutor();
+        this.edicao = livroDto.getEdicao();
+        this.texto = livroDto.getTexto();
+        this.categoria = livroDto.getCategoria();
     }
 
     public Integer getId() {

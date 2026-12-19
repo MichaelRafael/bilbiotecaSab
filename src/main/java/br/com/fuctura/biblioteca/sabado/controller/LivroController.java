@@ -3,6 +3,7 @@ package br.com.fuctura.biblioteca.sabado.controller;
 import br.com.fuctura.biblioteca.sabado.domain.Livro;
 import br.com.fuctura.biblioteca.sabado.dto.LivroDto;
 import br.com.fuctura.biblioteca.sabado.service.LivroService;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/livro")
+@CrossOrigin("*")
+@Slf4j
 public class LivroController {
 
     @Autowired
@@ -23,8 +26,10 @@ public class LivroController {
 
     @GetMapping("/{id}")
     public ResponseEntity<LivroDto> findById(@PathVariable Integer id) {
+        log.info("Buscando livro com id: {}", id);
         Livro livro = livroService.findById(id);
         LivroDto livroDto = modelMapper.map(livro, LivroDto.class);
+        log.info("Livro encontrado: {}", livroDto);
         return ResponseEntity.status(HttpStatus.OK).body(livroDto);
     }
 
@@ -51,6 +56,17 @@ public class LivroController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedLivroDto);
     }
 
+    //localhost:8080/livro/1?categoria=1
+    @PutMapping("/{id}")
+    public ResponseEntity<LivroDto> update(@PathVariable Integer id,
+                                           @RequestParam(value = "categoria", defaultValue = "0") Integer categoriaId,
+                                           @RequestBody LivroDto livroDto) {
+        livroDto.setId(id);
+        Livro livro = new Livro(livroDto);
+        Livro l = livroService.update(categoriaId, livro);
+        LivroDto livroDto1 = new LivroDto(l);
+        return ResponseEntity.status(HttpStatus.OK).body(livroDto1);
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
